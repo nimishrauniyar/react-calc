@@ -1,0 +1,167 @@
+.calculator {
+  width: 320px;
+  padding: 18px 14px 14px;
+  background: #000;
+  border-radius: 20px;
+  user-select: none;
+}
+
+/* Display */
+.display {
+  padding: 20px 16px 10px;
+  min-height: 100px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.display-value {
+  color: #fff;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  text-align: right;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+}
+
+.display-value.error {
+  font-size: 36px;
+  color: #ff6b6b;
+}
+
+/* Buttons Grid */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 4px;
+}
+
+/* Base Button */
+.btn {
+  width: 100%;
+  height: 64px;
+  border: none;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+}
+
+.btn:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+/* Number Buttons */
+.btn.number {
+  background: #333;
+  color: #fff;
+}
+
+.btn.number:hover {
+  background: #3a3a3a;
+}
+
+.btn.number:active {
+  background: #737373;
+}
+
+/* Zero Button - spans 2 columns */
+.btn.zero {
+  grid-column: span 2;
+  border-radius: 32px;
+  justify-content: flex-start;
+  padding-left: 28px;
+}
+
+/* Function Buttons (AC, ±, %) */
+.btn.function {
+  background: #a5a5a5;
+  color: #000;
+}
+
+.btn.function:hover {
+  background: #b5b5b5;
+}
+
+.btn.function:active {
+  background: #d9d9d9;
+}
+
+/* Operator Buttons */
+.btn.operator {
+  background: #ff9f0a;
+  color: #fff;
+}
+
+.btn.operator:hover {
+  background: #ffb13d;
+}
+
+.btn.operator:active {
+  background: #fcc580;
+}
+
+/* Equals / pressed state for operators */
+.btn.operator.equals {
+  background: #ff9f0a;
+}
+
+/* Focus states for keyboard navigation */
+.btn:focus-visible {
+  outline: 2px solid #ff9f0a;
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  .calculator {
+    width: 100%;
+    max-width: 320px;
+    padding: 14px 10px 10px;
+  }
+
+  .display-value {
+    font-size: 48px;
+  }
+
+  .btn {
+    height: 56px;
+    font-size: 24px;
+  }
+
+  .buttons {
+    gap: 10px;
+  }
+
+  .btn.zero {
+    padding-left: 24px;
+  }
+}
+
+@media (max-width: 350px) {
+  .display-value {
+    font-size: 40px;
+  }
+
+  .btn {
+    height: 48px;
+    font-size: 20px;
+  }
+
+  .buttons {
+    gap: 8px;
+  }
+}
