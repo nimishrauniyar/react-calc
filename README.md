@@ -50,6 +50,8 @@ The same rule applies to the target API's token in the sandbox and production sc
 - OpenAPI first. HTML-only docs are crawled best effort, so field paths there cannot be checked against a schema.
 - Python export is not offered: only the code that ran in the sandbox ships.
 - Integrations are stored in this browser's localStorage. Large specs may not fit and are re-uploaded.
+- The replay signature proves a replay passed on this server for this exact manifest and runtime. It is a process gate, not user authentication: anyone who can reach the app can request one. Add auth in front of it before exposing production runs to untrusted users.
+- Rate limits are per serverless instance and slow abuse rather than stop it.
 - Calendly's spec has no rate-limit text or response examples, so those parts fall back to defaults and say so.
 
 ## Deploy
@@ -58,4 +60,4 @@ Import the repo in Vercel, set `REPLAY_SECRET`, deploy. No model keys go in the 
 
 ## Tests
 
-`npm test` covers the validator, runtime, replay, masking, SSRF guards, key handling and the design rules.
+`npm test` covers the validator, runtime, replay, masking, SSRF guards, key handling, the signed production gate at the route level, and the design rules. `npm run e2e` drives the whole S1 to S5 flow in a browser against a running server.
