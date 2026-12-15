@@ -1,5 +1,6 @@
 import { geminiModel } from "@/lib/llm/gemini";
 import { groqModel } from "@/lib/llm/groq";
+import { limited, tooMany } from "@/lib/net/limit";
 import { KEY_SHAPE, type ProviderId } from "@/lib/llm/keys";
 
 export const runtime = "nodejs";
@@ -24,6 +25,7 @@ async function probe(id: ProviderId, key: string): Promise<Verdict> {
 }
 
 export async function POST(req: Request) {
+  if (limited(req, "keycheck", 20)) return tooMany();
   const body = (await req.json().catch(() => null)) as { provider?: string; key?: unknown } | null;
   const id = body?.provider;
   const headers = { "Cache-Control": "no-store" };

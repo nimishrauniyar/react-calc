@@ -91,7 +91,7 @@ export default function Sandbox() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-1 rounded-[10px] border border-line bg-sunk p-[3px]">
           {(["mock", "live"] as const).map((m) => (
-            <button key={m} onClick={() => setMode(m)} disabled={run.running} className={`rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${mode === m ? "border-line-strong bg-panel text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+            <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)} disabled={run.running} className={`rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${mode === m ? "border-line-strong bg-panel text-ink" : "border-transparent text-muted hover:text-ink"}`}>
               {m === "mock" ? "Mock API, no token" : "Live test token"}
             </button>
           ))}
@@ -124,7 +124,7 @@ export default function Sandbox() {
         </div>
       )}
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Records fetched" value={s ? s.users + s.usage : "–"} sub={s ? `${s.users} users · ${s.usage} usage` : "not run"} />
         <StatTile label="API calls" value={s?.calls ?? "–"} sub={s ? `${s.pages} pages · ${s.retries} retries` : "max 10"} />
         <StatTile label="Rate limits hit" value={s?.rate_limited ?? "–"} sub={s ? (s.rate_limited ? "backed off and recovered" : "none") : ""} tone={s?.rate_limited ? "warn" : undefined} />
@@ -141,7 +141,7 @@ export default function Sandbox() {
         </div>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)_330px] gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0 space-y-5">
           <ResultsTable users={view.users} usage={view.usage} />
           <RequestLog rows={view.requests} />

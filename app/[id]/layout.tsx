@@ -14,7 +14,7 @@ export default function IntegrationLayout({ children }: { children: React.ReactN
   const st = statusOf(i);
   return (
     <div>
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-paper/90 px-8 py-2.5 backdrop-blur">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 overflow-x-auto border-b border-line bg-paper/90 px-8 py-2.5 backdrop-blur">
         <div className="flex items-center gap-3">
           <span className="label">Integration</span>
           <h1 className="font-display text-lg font-medium tracking-[-0.01em]">{i.app}</h1>
@@ -22,7 +22,7 @@ export default function IntegrationLayout({ children }: { children: React.ReactN
         </div>
         <Stepper integration={i} />
       </header>
-      <div className="px-8 py-6">{children}</div>
+      <div className="px-4 py-6 sm:px-8">{children}</div>
     </div>
   );
 }

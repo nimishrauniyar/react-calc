@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "npm run embed && vitest run"
+    "test": "npm run embed && vitest run",
+    "e2e": "node e2e/flow.cjs"
   },
   "dependencies": {
     "@apidevtools/swagger-parser": "13.1.0",

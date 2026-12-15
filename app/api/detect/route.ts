@@ -1,10 +1,12 @@
 import { detect } from "@/lib/ingest/detect";
+import { limited, tooMany } from "@/lib/net/limit";
 import { bad } from "@/lib/sse";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
+  if (limited(req, "detect", 30)) return tooMany();
   const { url } = (await req.json().catch(() => ({}))) as { url?: string };
   if (!url || typeof url !== "string") return bad("url is required");
   try {

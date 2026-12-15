@@ -19,7 +19,13 @@ export function Sidebar() {
     </NextLink>
   );
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-paper px-3 py-4">
+    <>
+    <header className="flex items-center gap-4 border-b border-line bg-paper px-4 py-2.5 md:hidden">
+      <span className="font-display text-[15px] font-medium">Integration Builder</span>
+      <NextLink href="/" className="ml-auto text-[13px] text-muted hover:text-ink">Integrations</NextLink>
+      <NextLink href="/new" className="text-[13px] text-muted hover:text-ink">New</NextLink>
+    </header>
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col md:flex border-r border-line bg-paper px-3 py-4">
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
           <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--color-ink)" />
@@ -55,5 +61,6 @@ export function Sidebar() {
         <span>Read-only. Generated integrations can only send GET requests to the documented host.</span>
       </div>
     </aside>
+    </>
   );
 }

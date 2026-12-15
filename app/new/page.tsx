@@ -78,7 +78,7 @@ export default function NewIntegration() {
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[1fr_300px] gap-6 px-8 py-8">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-5">
         <PageTitle eyebrow="S1 · Source" title="New integration">Point it at API documentation. You get a read-only client that has been validated against the docs and tested before it ships.</PageTitle>
 
@@ -143,7 +143,7 @@ export default function NewIntegration() {
         </Card>
 
         <Card title="What the integration must cover" action={<span className="label num">{options.length}/6</span>}>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-3">
             {BRIEF.map((b) => {
               const on = options.includes(b.id);
               return (
@@ -169,7 +169,8 @@ export default function NewIntegration() {
           <p className="mt-2 text-xs text-muted">The download is the exact runtime that ran in the sandbox, plus the validated manifest. Same hashes end to end.</p>
         </Card>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {!!ready && !canGenerate && options.length > 0 && <span className="text-[12.5px] text-muted">Add and check a model key to continue.</span>}
           <Button variant="primary" disabled={!canGenerate} onClick={start}>
             Generate integration <I role="next" size={14} />
           </Button>

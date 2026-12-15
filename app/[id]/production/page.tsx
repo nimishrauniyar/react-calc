@@ -100,7 +100,7 @@ export default function Production() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-1 rounded-[10px] border border-line bg-sunk p-[3px]">
           {(["live", "mock"] as const).map((x) => (
-            <button key={x} onClick={() => setMode(x)} disabled={run.running} className={`rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${mode === x ? "border-line-strong bg-panel text-ink" : "border-transparent text-muted hover:text-ink"}`}>{x === "live" ? "Production token" : "Dry run on mock API"}</button>
+            <button key={x} aria-pressed={mode === x} onClick={() => setMode(x)} disabled={run.running} className={`rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${mode === x ? "border-line-strong bg-panel text-ink" : "border-transparent text-muted hover:text-ink"}`}>{x === "live" ? "Production token" : "Dry run on mock API"}</button>
           ))}
         </div>
         {mode === "live" && (
@@ -117,7 +117,7 @@ export default function Production() {
         )}
       </div>
 
-      <div className="grid grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <StatTile label="Users synced" value={stats?.users ?? "–"} />
         <StatTile label="Usage events" value={stats?.usage ?? "–"} />
         <StatTile label="Errors" value={stats ? (failure ? 1 : 0) + stats.dropped : "–"} sub={stats?.dropped ? `${stats.dropped} rows dropped` : undefined} tone={stats && (failure || stats.dropped) ? "err" : undefined} />
@@ -133,7 +133,7 @@ export default function Production() {
         </div>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)_330px] gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0 space-y-5">
           <LogPanel logs={run.logs} />
           <RequestLog rows={requests} />

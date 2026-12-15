@@ -31,7 +31,7 @@ export function ResultsTable({ users, usage }: { users: User[]; usage: UsageEven
       title={
         <div className="flex gap-1">
           {(["users", "usage"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`rounded-md border px-2 py-0.5 font-sans text-[12px] normal-case tracking-normal ${tab === t ? "border-line-strong bg-paper text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={`rounded-md border px-2 py-0.5 font-sans text-[12px] normal-case tracking-normal ${tab === t ? "border-line-strong bg-paper text-ink" : "border-transparent text-muted hover:text-ink"}`}>
               {t === "users" ? `Users ${users.length}` : `Usage ${usage.length}`}
             </button>
           ))}

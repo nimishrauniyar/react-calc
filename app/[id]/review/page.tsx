@@ -92,7 +92,7 @@ export default function Review() {
   const v = i.validation;
 
   return (
-    <div className="grid grid-cols-[230px_minmax(0,1fr)_340px] gap-5">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[230px_minmax(0,1fr)_340px]">
       <div className="space-y-4">
         <Card title="Brief coverage" pad={false}>
           <ul>

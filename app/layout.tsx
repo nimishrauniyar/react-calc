@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${matter.variable} ${season.variable} ${GeistMono.variable}`}>
-      <body className="flex min-h-screen font-sans text-sm">
+      <body className="flex min-h-screen flex-col font-sans text-sm md:flex-row">
         <Sidebar />
         <main className="min-w-0 flex-1">{children}</main>
       </body>

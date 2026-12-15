@@ -8,6 +8,7 @@ import { LlmError } from "@/lib/llm/types";
 import { computeConfidence } from "@/lib/manifest/confidence";
 import { validateManifest } from "@/lib/manifest/validate";
 import type { Manifest } from "@/lib/runtime/types";
+import { limited, tooMany } from "@/lib/net/limit";
 import { bad, sse } from "@/lib/sse";
 import type { SourceInput, Step, StepId, StepStatus, Validation, ValidationIssue } from "@/lib/types";
 
@@ -22,6 +23,7 @@ function parseJson(text: string): unknown {
 }
 
 export async function POST(req: Request) {
+  if (limited(req, "generate", 10)) return tooMany();
   const body = (await req.json().catch(() => null)) as { source?: SourceInput; options?: string[]; keys?: unknown; fixture?: boolean } | null;
   const { keys, rejected } = parseKeys(body?.keys);
   if (rejected.length) return bad(`malformed ${rejected.join(" and ")} key`);
