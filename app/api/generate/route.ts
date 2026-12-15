@@ -2,7 +2,9 @@ import { bundle } from "@/lib/codegen/bundle";
 import { RUNTIME_HASH } from "@/lib/codegen/runtime-source.generated";
 import { loadDocs } from "@/lib/ingest/load";
 import { SYSTEM_PROMPT, userPrompt } from "@/lib/llm/prompts";
+import { parseKeys, scrub } from "@/lib/llm/keys";
 import { complete, providers } from "@/lib/llm/router";
+import { LlmError } from "@/lib/llm/types";
 import { computeConfidence } from "@/lib/manifest/confidence";
 import { validateManifest } from "@/lib/manifest/validate";
 import type { Manifest } from "@/lib/runtime/types";
@@ -20,7 +22,10 @@ function parseJson(text: string): unknown {
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { source?: SourceInput; options?: string[] } | null;
+  const body = (await req.json().catch(() => null)) as { source?: SourceInput; options?: string[]; keys?: unknown; fixture?: boolean } | null;
+  const { keys, rejected } = parseKeys(body?.keys);
+  if (rejected.length) return bad(`malformed ${rejected.join(" and ")} key`);
+  if (!keys.gemini && !keys.groq && !body?.fixture) return bad("a Gemini or Groq key is required");
   const source = body?.source;
   if (!source || (source.kind === "url" && !source.url) || (source.kind === "spec" && !source.specText)) return bad("source is required");
   if (source.kind === "spec" && source.specText.length > 4_000_000) return bad("spec too large after trimming (4 MB max)");
@@ -52,10 +57,10 @@ export async function POST(req: Request) {
     else step("shortlist", "warn", "HTML docs: no schema to shortlist from, the model reads the pages");
 
     const isCalendly = !!docs.digest?.servers.some((s) => s.includes("api.calendly.com"));
-    const list = providers({ allowOffline: isCalendly });
+    const list = providers({ keys, fixture: !!body?.fixture && isCalendly });
     if (!list.length) {
-      step("draft_manifest", "error", "No LLM key configured");
-      send({ type: "error", message: "No LLM provider is configured.", hint: "Set GEMINI_API_KEY (and optionally GROQ_API_KEY) in the environment." });
+      step("draft_manifest", "error", "No model key");
+      send({ type: "error", message: "No model key for this source.", hint: "The recorded fixture only covers Calendly. Add a Gemini or Groq key on the Source screen." });
       return;
     }
 
@@ -87,8 +92,10 @@ export async function POST(req: Request) {
         }
       } catch (e) {
         if (signal.aborted) return;
-        step("draft_manifest", "error", e instanceof Error ? e.message.slice(0, 200) : String(e));
-        send({ type: "error", message: "Every LLM provider failed.", hint: "Check the API keys and quotas, then regenerate." });
+        step("draft_manifest", "error", scrub(e instanceof Error ? e.message : String(e), keys).slice(0, 200));
+        const auth = e instanceof LlmError && e.kind === "auth";
+        const quota = e instanceof LlmError && e.kind === "quota";
+        send({ type: "error", message: auth ? "The model key was rejected." : quota ? "The model key is out of quota." : "Every model provider failed.", hint: auth ? "Check the key on the Source screen and try again." : quota ? "Wait a minute, or add the other provider's key as a fallback." : "Try again, or add the other provider's key as a fallback." });
         return;
       }
 

@@ -35,6 +35,7 @@ export type Integration = {
   updatedAt: string;
   source: SourceInput | { kind: "spec"; name: string; specText?: string };
   options: string[];
+  fixture?: boolean;
   generation?: {
     steps: Step[];
     provider?: string;
@@ -45,7 +46,7 @@ export type Integration = {
     docs?: Omit<DocsBundle, "docsText"> & { docsChars: number };
     startedAt: string;
     finishedAt?: string;
-    error?: { message: string; hint?: string };
+    error?: { message: string; hint?: string; key?: boolean };
     raw?: string;
   };
   manifest?: Manifest | null;

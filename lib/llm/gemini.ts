@@ -1,11 +1,10 @@
 import { GEMINI_RESPONSE_SCHEMA } from "../manifest/schema";
+import { scrub } from "./keys";
 import { LlmError, type LlmCall } from "./types";
 
 export const geminiModel = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-export const gemini: LlmCall = async function* ({ system, user, signal }) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new LlmError("GEMINI_API_KEY is not set", "config");
+export const gemini: LlmCall = async function* ({ system, user, signal, key }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:streamGenerateContent?alt=sse`;
   const body = {
     systemInstruction: { parts: [{ text: system }] },
@@ -20,7 +19,7 @@ export const gemini: LlmCall = async function* ({ system, user, signal }) {
   });
   if (!res.ok || !res.body) {
     const text = await res.text().catch(() => "");
-    throw new LlmError(`Gemini ${res.status}: ${text.slice(0, 300)}`, res.status === 429 ? "quota" : res.status >= 500 ? "server" : "request");
+    throw new LlmError(`Gemini ${res.status}: ${scrub(text, { gemini: key }).slice(0, 300)}`, kindOf(res.status, text));
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
@@ -41,3 +40,8 @@ export const gemini: LlmCall = async function* ({ system, user, signal }) {
     }
   }
 };
+
+export function kindOf(status: number, body = ""): "auth" | "quota" | "server" | "request" {
+  const badKey = status === 401 || status === 403 || (status === 400 && /api[ _-]?key/i.test(body));
+  return badKey ? "auth" : status === 429 || status === 413 ? "quota" : status >= 500 ? "server" : "request";
+}

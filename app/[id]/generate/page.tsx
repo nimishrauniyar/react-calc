@@ -3,6 +3,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { I } from "@/components/icons";
+import { ModelKeysCard } from "@/components/ModelKeys";
+import { verifiedKeys } from "@/lib/client/keys";
 import { Mark, Badge, Button, Card, SegmentedProgress } from "@/components/ui";
 import { streamEvents } from "@/lib/client/sse";
 import { getIntegration, updateIntegration, useIntegration, type Integration } from "@/lib/store/local";
@@ -30,6 +32,11 @@ function startGeneration(id: string, onRaw: (t: string | null) => void) {
     updateIntegration(id, { generation: { steps: blankSteps(), attempts: 0, rejections: 0, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), error: { message: "The uploaded spec is no longer stored (browser storage was full).", hint: "Upload the file again from Source." } } });
     return;
   }
+  const keys = verifiedKeys();
+  if (!keys.gemini && !keys.groq && !i.fixture) {
+    updateIntegration(id, { generation: { steps: blankSteps(), attempts: 0, rejections: 0, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), error: { message: "No model key in this tab.", hint: "Keys live in memory only, so a reload clears them. Add one below and regenerate.", key: true } } });
+    return;
+  }
   const ctrl = new AbortController();
   running.set(id, ctrl);
   const startedAt = new Date().toISOString();
@@ -38,7 +45,7 @@ function startGeneration(id: string, onRaw: (t: string | null) => void) {
   const patchGen = (p: Partial<NonNullable<Integration["generation"]>>) => updateIntegration(id, (cur) => ({ generation: { ...cur.generation!, ...p } }));
   streamEvents<GenerateEvent>(
     "/api/generate",
-    { source, options: i.options },
+    { source, options: i.options, keys, fixture: !keys.gemini && !keys.groq && !!i.fixture },
     (e) => {
       if (e.type === "step") updateIntegration(id, (cur) => ({ generation: { ...cur.generation!, steps: cur.generation!.steps.map((s) => (s.id === e.step.id ? e.step : s)) } }));
       else if (e.type === "provider") patchGen({ provider: e.name, model: e.model, providerNote: e.reason ? `switched after: ${e.reason}` : undefined });
@@ -46,7 +53,7 @@ function startGeneration(id: string, onRaw: (t: string | null) => void) {
       else if (e.type === "reset") onRaw((raw = ""));
       else if (e.type === "delta") onRaw((raw += e.text));
       else if (e.type === "docs") patchGen({ docs: e.docs });
-      else if (e.type === "error") patchGen({ error: { message: e.message, hint: e.hint }, finishedAt: new Date().toISOString() });
+      else if (e.type === "error") patchGen({ error: { message: e.message, hint: e.hint, key: /model key|key was rejected|out of quota/i.test(e.message) }, finishedAt: new Date().toISOString() });
       else if (e.type === "result") {
         updateIntegration(id, (cur) => ({
           app: e.manifest?.app || cur.app,
@@ -166,6 +173,8 @@ export default function Generate() {
             </div>
           </div>
         )}
+
+        {g?.error?.key && !live && <ModelKeysCard />}
 
         <div className="flex justify-between">
           {live ? (

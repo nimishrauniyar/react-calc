@@ -1,3 +1,5 @@
+import { scrub } from "./llm/keys";
+
 export function sse(req: Request, run: (send: (e: unknown) => void, signal: AbortSignal) => Promise<void>): Response {
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -15,7 +17,7 @@ export function sse(req: Request, run: (send: (e: unknown) => void, signal: Abor
       try {
         await run(send, req.signal);
       } catch (e) {
-        if (!req.signal.aborted) send({ type: "error", message: e instanceof Error ? e.message : String(e) });
+        if (!req.signal.aborted) send({ type: "error", message: scrub(e instanceof Error ? e.message : String(e)) });
       } finally {
         clearInterval(ping);
         closed = true;
@@ -25,9 +27,9 @@ export function sse(req: Request, run: (send: (e: unknown) => void, signal: Abor
       }
     },
   });
-  return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive" } });
+  return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", Connection: "keep-alive" } });
 }
 
 export function bad(message: string, status = 400): Response {
-  return Response.json({ error: message }, { status });
+  return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }

@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import YAML from "yaml";
 import { I } from "@/components/icons";
+import { ModelKeysCard } from "@/components/ModelKeys";
 import { Badge, Button, Card, Mark, Checkbox, PageTitle } from "@/components/ui";
 import { BRIEF } from "@/lib/brief";
+import { hasVerifiedKey, useModelKeys } from "@/lib/client/keys";
 import { postJson } from "@/lib/client/sse";
 import { trimSpec } from "@/lib/ingest/sniff";
 import { createIntegration } from "@/lib/store/local";
@@ -21,6 +23,8 @@ export default function NewIntegration() {
   const [uploadError, setUploadError] = useState("");
   const [options, setOptions] = useState<string[]>(BRIEF.map((b) => b.id));
   const [showTrail, setShowTrail] = useState(false);
+  const [fixture, setFixture] = useState(false);
+  const keys = useModelKeys();
   const seq = useRef(0);
 
   useEffect(() => {
@@ -59,12 +63,16 @@ export default function NewIntegration() {
   }
 
   const ready = upload || (detect.state === "done" && detect.data);
+  const canFixture = !upload && /calendly\.com/i.test(url);
+  const keyed = hasVerifiedKey(keys);
+  const canGenerate = !!ready && options.length > 0 && (keyed || (canFixture && fixture));
   function start() {
     const appName = upload ? upload.title : detect.data?.specUrl ? new URL(detect.data.finalUrl).hostname.replace(/^(developer|docs|api|www)\./, "").split(".")[0] : new URL(url).hostname;
     const i = createIntegration({
       app: appName.charAt(0).toUpperCase() + appName.slice(1),
       source: upload ? { kind: "spec", name: upload.name, specText: upload.specText } : { kind: "url", url: url.trim() },
       options,
+      fixture: canFixture && fixture && !hasVerifiedKey(keys),
     });
     router.push(`/${i.id}/generate`);
   }
@@ -162,13 +170,24 @@ export default function NewIntegration() {
         </Card>
 
         <div className="flex justify-end">
-          <Button variant="primary" disabled={!ready || options.length === 0} onClick={start}>
+          <Button variant="primary" disabled={!canGenerate} onClick={start}>
             Generate integration <I role="next" size={14} />
           </Button>
         </div>
       </div>
 
       <aside className="space-y-4">
+        <ModelKeysCard
+          footer={
+            canFixture && !keyed ? (
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-dashed border-line-strong p-2.5 text-[12.5px] text-muted">
+                <input type="checkbox" className="sr-only" checked={fixture} onChange={(e) => setFixture(e.target.checked)} />
+                <span className="mt-px"><Checkbox on={fixture} /></span>
+                <span>No key yet? Use the recorded Calendly manifest. It is labelled as a fixture everywhere and no model is called.</span>
+              </label>
+            ) : null
+          }
+        />
         <Card title="How it works">
           <ol className="space-y-2.5 text-[13px]">
             {[

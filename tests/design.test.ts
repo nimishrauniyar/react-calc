@@ -35,3 +35,18 @@ describe("design rules", () => {
     for (const [p, src] of ui) expect(src, p).not.toMatch(/shadow|drop-shadow/);
   });
 });
+
+describe("security rules", () => {
+  it("never reads a model key from the environment or browser storage", () => {
+    for (const [p, src] of ui) {
+      expect(src, p).not.toMatch(/GEMINI_API_KEY|GROQ_API_KEY/);
+      if (!p.endsWith("local.ts")) expect(src, p).not.toMatch(/localStorage[.\[]/);
+    }
+  });
+
+  it("escapes manifest text before it is rendered as HTML", async () => {
+    const { highlight } = await import("sugar-high");
+    const html = highlight('"<img src=x onerror=alert(1)>"');
+    expect(html).not.toContain("<img");
+  });
+});

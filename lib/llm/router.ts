@@ -1,15 +1,18 @@
 import { gemini, geminiModel } from "./gemini";
 import { groq, groqModel } from "./groq";
+import type { ModelKeys } from "./keys";
 import { offline } from "./offline";
-import { LlmError, type LlmCall } from "./types";
+import { LlmError } from "./types";
 
-export type Provider = { name: string; model: string; call: LlmCall };
+export type Provider = { name: string; model: string; call: (a: { system: string; user: string; signal: AbortSignal }) => AsyncGenerator<string> };
 
-export function providers(o: { allowOffline: boolean }): Provider[] {
+/** Keys arrive per request from the browser and live only in these closures for its duration. */
+export function providers(o: { keys: ModelKeys; fixture: boolean }): Provider[] {
   const list: Provider[] = [];
-  if (process.env.GEMINI_API_KEY) list.push({ name: "Gemini", model: geminiModel(), call: gemini });
-  if (process.env.GROQ_API_KEY) list.push({ name: "Groq", model: groqModel(), call: groq });
-  if (!list.length && o.allowOffline) list.push({ name: "Offline fixture", model: "no LLM key set", call: offline });
+  const { gemini: gk, groq: qk } = o.keys;
+  if (gk) list.push({ name: "Gemini", model: geminiModel(), call: (a) => gemini({ ...a, key: gk }) });
+  if (qk) list.push({ name: "Groq", model: groqModel(), call: (a) => groq({ ...a, key: qk }) });
+  if (!list.length && o.fixture) list.push({ name: "Offline fixture", model: "recorded Calendly manifest", call: (a) => offline({ ...a, key: "" }) });
   return list;
 }
 
@@ -34,8 +37,7 @@ export async function* complete(
       if (args.signal.aborted) throw e;
       lastErr = e;
       if (yielded) throw e;
-      if (e instanceof LlmError && e.kind === "config") continue;
     }
   }
-  throw lastErr ?? new LlmError("No LLM provider configured. Set GEMINI_API_KEY or GROQ_API_KEY.", "config");
+  throw lastErr ?? new LlmError("No model key was provided.", "config");
 }
