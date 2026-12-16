@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { DiffText } from "./motion";
 
 export type Tone = "neutral" | "ok" | "warn" | "err" | "accent";
 
@@ -16,21 +17,30 @@ export function Badge({ tone = "neutral", children, mono = false }: { tone?: Ton
   return <span className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-[11px] font-medium leading-4 ${mono ? "font-mono" : ""} ${TONES[tone]}`}>{children}</span>;
 }
 
-/** Status without an icon: a small square plus a mono word. Lists stay readable and no glyph repeats. */
-export function Mark({ tone, children, className = "" }: { tone: Tone; children?: ReactNode; className?: string }) {
+/**
+ * Status without an icon: a small mark plus a mono word. Lists stay readable and no glyph repeats.
+ * Waiting is a hollow diamond; a verdict morphs it into a filled square and diffs the word.
+ */
+export function Mark({ tone, children, className = "", delay = 0, busy = false }: { tone: Tone; children?: ReactNode; className?: string; delay?: number; busy?: boolean }) {
   const text = { neutral: "text-faint", ok: "text-ok", warn: "text-warn", err: "text-err", accent: "text-accent" }[tone];
+  const shape = tone === "neutral" ? "rotate-45 scale-[0.8] border-faint bg-transparent" : `rotate-0 border-transparent ${INK[tone]}`;
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] ${text} ${className}`}>
-      <span className={`block size-1.5 ${tone === "neutral" ? "border border-faint" : INK[tone]}`} />
-      {children}
+    <span className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 ${text} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+      <span
+        className={`block size-1.5 border transition-[transform,background-color,border-color] duration-[380ms] ease-[cubic-bezier(.3,1.5,.5,1)] ${shape} ${busy ? "animate-spin" : ""}`}
+        style={{ transitionDelay: `${delay}ms` }}
+      />
+      {typeof children === "string" ? <DiffText text={children} delay={delay} /> : children}
     </span>
   );
 }
 
 export function Checkbox({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className={`relative grid size-4 shrink-0 place-items-center rounded-[4px] border transition-colors ${on ? "border-accent bg-accent" : "border-line-strong bg-panel"}`}>
-      {on && <span className="mb-px block h-2 w-1 rotate-45 border-r-[1.5px] border-b-[1.5px] border-white" />}
+    <span aria-hidden className={`relative grid size-4 shrink-0 place-items-center rounded-[4px] border transition-colors duration-200 ${on ? "border-accent bg-accent" : "border-line-strong bg-panel"}`}>
+      <svg viewBox="0 0 16 16" className="size-3.5">
+        <path d="M3.5 8.5 6.6 11.4 12.5 4.8" fill="none" stroke="white" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={on ? 0 : 1} className="transition-[stroke-dashoffset] duration-200 ease-out" style={{ transitionDelay: on ? "80ms" : "0ms" }} />
+      </svg>
     </span>
   );
 }
@@ -44,7 +54,7 @@ export function Button({ variant = "secondary", size = "md", className = "", ...
     danger: "bg-panel text-err hover:bg-err-soft border-err/30",
   }[variant];
   const s = size === "sm" ? "h-7 px-3 text-xs gap-1.5" : "h-9 px-4 text-[13.5px] gap-2";
-  return <button {...p} className={`inline-flex items-center justify-center rounded-full border font-medium tracking-[-0.005em] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ${v} ${s} ${className}`} />;
+  return <button {...p} className={`inline-flex items-center justify-center rounded-full border font-medium tracking-[-0.005em] transition-[background-color,border-color,color,transform,opacity] duration-150 disabled:pointer-events-none disabled:opacity-45 ${v} ${s} ${className}`} />;
 }
 
 export function Card({ title, action, children, className = "", pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
@@ -80,7 +90,7 @@ export function StatTile({ label, value, sub, tone }: { label: string; value: Re
   return (
     <div className="brackets border border-line bg-panel px-4 py-3" style={{ ["--bk" as string]: "var(--color-line-strong)" }}>
       <div className="label">{label}</div>
-      <div className={`num mt-1.5 font-display text-[28px] leading-none font-medium tracking-[-0.02em] ${color}`}>{value}</div>
+      <div className={`num mt-1.5 font-display text-[28px] leading-none font-medium tracking-[-0.02em] transition-colors duration-300 ${color}`}>{typeof value === "string" || typeof value === "number" ? <DiffText text={String(value)} /> : value}</div>
       {sub && <div className="mt-1.5 text-xs text-muted">{sub}</div>}
     </div>
   );

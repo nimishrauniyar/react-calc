@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 type Box = { id: string; x: number; y: number; w: number; title: string; sub: string; tone?: "accent" | "ok" | "plain"; external?: boolean };
 
 const H = 52;
@@ -16,15 +20,15 @@ const BOXES: Box[] = [
 ];
 
 /** Orthogonal connectors as polylines. Each ends in an arrowhead. */
-const WIRES: { d: string; label?: { x: number; y: number; text: string; rotate?: boolean } }[] = [
-  { d: "M88 148 V222 H210", label: { x: 96, y: 212, text: "fetch" } },
-  { d: "M290 196 V148", label: { x: 297, y: 176, text: "docs text" } },
-  { d: "M370 122 H410" },
-  { d: "M526 122 H566" },
-  { d: "M770 122 H856", label: { x: 790, y: 114, text: "GET" } },
-  { d: "M910 148 V222 H770", label: { x: 840, y: 214, text: "responses" } },
-  { d: "M668 248 V296", label: { x: 675, y: 276, text: "masked fixtures" } },
-  { d: "M566 322 H546 V138 H566", label: { x: 541, y: 236, text: "unlocks production", rotate: true } },
+const WIRES: { d: string; ends: [string, string]; label?: { x: number; y: number; text: string; rotate?: boolean } }[] = [
+  { d: "M88 148 V222 H210", ends: ["docs", "network"], label: { x: 96, y: 212, text: "fetch" } },
+  { d: "M290 196 V148", ends: ["network", "generation"], label: { x: 297, y: 176, text: "docs text" } },
+  { d: "M370 122 H410", ends: ["generation", "manifest"] },
+  { d: "M526 122 H566", ends: ["manifest", "requests"] },
+  { d: "M770 122 H856", ends: ["requests", "api"], label: { x: 790, y: 114, text: "GET" } },
+  { d: "M910 148 V222 H770", ends: ["api", "data"], label: { x: 840, y: 214, text: "responses" } },
+  { d: "M668 248 V296", ends: ["data", "gate"], label: { x: 675, y: 276, text: "masked fixtures" } },
+  { d: "M566 322 H546 V138 H566", ends: ["gate", "requests"], label: { x: 541, y: 236, text: "unlocks production", rotate: true } },
 ];
 
 const PORTS = [
@@ -34,6 +38,9 @@ const PORTS = [
 ];
 
 export function LayerDiagram() {
+  const [hot, setHot] = useState<string | null>(null);
+  const lit = (w: (typeof WIRES)[number]) => !!hot && w.ends.includes(hot);
+  const near = (id: string) => !hot || hot === id || WIRES.some((w) => lit(w) && w.ends.includes(id));
   return (
     <figure className="mt-6 overflow-x-auto border border-line bg-panel">
       <svg viewBox="0 0 1000 392" role="img" aria-labelledby="fig-title fig-desc" className="block w-full min-w-[760px]">
@@ -44,6 +51,9 @@ export function LayerDiagram() {
         <defs>
           <marker id="arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
             <path d="M0 0 L8 4 L0 8 z" className="fill-ink" />
+          </marker>
+          <marker id="arrow-hot" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L8 4 L0 8 z" className="fill-accent" />
           </marker>
         </defs>
 
@@ -60,14 +70,15 @@ export function LayerDiagram() {
 
         {WIRES.map((w) => (
           <g key={w.d}>
-            <path d={w.d} className="fill-none stroke-ink" strokeWidth="1" markerEnd="url(#arrow)" />
+            <path d={w.d} className={`fill-none transition-[stroke,opacity] duration-200 ${lit(w) ? "stroke-accent" : "stroke-ink"} ${hot && !lit(w) ? "opacity-25" : ""}`} strokeWidth={lit(w) ? 1.5 : 1} markerEnd={lit(w) ? "url(#arrow-hot)" : "url(#arrow)"} />
+            {lit(w) && <path d={w.d} className="march fill-none stroke-white" strokeWidth="1.5" strokeDasharray="3 13" />}
             {w.label && (
               <text
                 x={w.label.x}
                 y={w.label.y}
                 transform={w.label.rotate ? `rotate(-90 ${w.label.x} ${w.label.y})` : undefined}
                 textAnchor={w.label.rotate ? "middle" : "start"}
-                className="fill-muted font-mono text-[9.5px]"
+                className={`font-mono text-[9.5px] transition-colors duration-200 ${lit(w) ? "fill-accent-ink" : "fill-muted"}`}
               >
                 {w.label.text}
               </text>
@@ -83,7 +94,13 @@ export function LayerDiagram() {
           const fill = b.tone === "accent" ? "fill-accent-soft" : b.tone === "ok" ? "fill-ok-soft" : b.tone === "plain" ? "fill-paper" : "fill-panel";
           const stroke = b.tone === "accent" ? "stroke-accent" : b.tone === "ok" ? "stroke-ok" : "stroke-ink";
           const body = (
-            <g className="transition-opacity hover:opacity-80">
+            <g
+              className={`transition-opacity duration-200 ${near(b.id) ? "" : "opacity-35"}`}
+              onMouseEnter={() => setHot(b.id)}
+              onMouseLeave={() => setHot(null)}
+              onFocus={() => setHot(b.id)}
+              onBlur={() => setHot(null)}
+            >
               <rect x={b.x} y={b.y} width={b.w} height={H} rx="4" className={`${fill} ${stroke}`} strokeWidth="1" strokeDasharray={b.external ? "4 3" : undefined} />
               <text x={b.x + 12} y={b.y + 22} className="fill-ink font-mono text-[10.5px] font-medium tracking-[0.08em]">{b.title}</text>
               <text x={b.x + 12} y={b.y + 39} className="fill-muted text-[11px]">{b.sub}</text>

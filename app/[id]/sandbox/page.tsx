@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { I } from "@/components/icons";
 import { GuardrailList, RequestLog, ResultsTable } from "@/components/RunViews";
+import { DiffText } from "@/components/motion";
 import { Badge, Button, Card, StatTile, shortHash, Mark } from "@/components/ui";
 import { emptyRun, runStream, type RunState } from "@/lib/client/run";
 import { postJson } from "@/lib/client/sse";
@@ -154,7 +155,7 @@ export default function Sandbox() {
             ) : (
               <ul>
                 {replay.report.checks.map((c, k) => (
-                  <li key={c.id} className={`flex gap-2.5 px-4 py-2 ${k ? "border-t border-line" : ""}`}>
+                  <li key={c.id} className={`row-in flex gap-2.5 px-4 py-2 ${k ? "border-t border-line" : ""}`} style={{ ["--d" as string]: `${k * 70}ms` }}>
                     <Mark tone={c.passed ? "ok" : c.required ? "err" : "warn"} className="mt-[3px] w-11">{c.passed ? "pass" : c.required ? "fail" : "info"}</Mark>
                     <div className="min-w-0">
                       <div className="text-[12.5px]">{c.label}{!c.required && <span className="text-faint"> (info)</span>}</div>
@@ -163,9 +164,9 @@ export default function Sandbox() {
                   </li>
                 ))}
                 <li className="border-t border-line px-4 py-2 font-mono text-[11px] text-muted">
-                  <div>manifest {shortHash(replay.report.manifestHash)} {hashMatch ? <span className="text-ok">= current</span> : <span className="text-err">≠ current {shortHash(i.manifestHash)}</span>}</div>
-                  <div>runtime {shortHash(replay.report.runtimeHash)}</div>
-                  <div>signature {replay.signature.slice(0, 12)}…</div>
+                  <div>manifest <DiffText text={shortHash(replay.report.manifestHash)} /> <span className={`transition-colors duration-300 ${hashMatch ? "text-ok" : "text-err"}`}><DiffText text={hashMatch ? "= current" : `≠ current ${shortHash(i.manifestHash)}`} /></span></div>
+                  <div>runtime <DiffText text={shortHash(replay.report.runtimeHash)} /></div>
+                  <div>signature <DiffText text={`${replay.signature.slice(0, 12)}…`} /></div>
                 </li>
               </ul>
             )}

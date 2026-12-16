@@ -4,6 +4,7 @@ import { checkKey, forgetKeys, setKey, setPersist, useModelKeys, type Verdict } 
 import { KEY_HINT, type ProviderId } from "@/lib/llm/keys";
 import { useState } from "react";
 import { Button, Card, Checkbox, Mark, type Tone } from "./ui";
+import { DiffText } from "./motion";
 
 const PROVIDERS: { id: ProviderId; name: string; role: string; getAt: string; host: string }[] = [
   { id: "gemini", name: "Gemini", role: "primary", getAt: "https://aistudio.google.com/apikey", host: "aistudio.google.com" },
@@ -36,9 +37,10 @@ export function ModelKeysCard({ footer }: { footer?: React.ReactNode }) {
                 <label htmlFor={`key-${p.id}`} className="text-[13px] font-medium">
                   {p.name} <span className="font-normal text-faint">{p.role}</span>
                 </label>
-                <Mark tone={v.tone}>{v.word}</Mark>
+                <Mark tone={v.tone} busy={slot.verdict === "checking"}>{v.word}</Mark>
               </div>
-              <div className="flex items-center gap-2 overflow-hidden rounded-[10px] border border-line-strong bg-panel pl-3 transition-colors focus-within:border-accent">
+              <div className={`relative flex items-center gap-2 overflow-hidden rounded-[10px] border bg-panel pl-3 transition-colors duration-300 focus-within:border-accent ${slot.verdict === "ok" ? "border-ok/45" : slot.verdict === "rejected" || slot.verdict === "malformed" ? "border-err/45" : "border-line-strong"}`}>
+                {slot.verdict === "checking" && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px overflow-hidden"><span className="sweep block h-full w-2/5 bg-accent" /></span>}
                 <input
                   id={`key-${p.id}`}
                   type={shown === p.id ? "text" : "password"}
@@ -52,7 +54,7 @@ export function ModelKeysCard({ footer }: { footer?: React.ReactNode }) {
                   className="h-9 min-w-0 flex-1 bg-transparent font-mono text-[13px] outline-none placeholder:font-sans placeholder:text-faint"
                 />
                 <button type="button" onClick={() => setShown(shown === p.id ? null : p.id)} className="label px-1 hover:!text-ink">{shown === p.id ? "hide" : "show"}</button>
-                <button type="button" disabled={!slot.key || slot.verdict === "checking"} onClick={() => checkKey(p.id)} className="h-9 border-l border-line-strong px-3 text-[12.5px] font-medium text-ink transition-colors hover:bg-paper disabled:text-faint">Check</button>
+                <button type="button" disabled={!slot.key || slot.verdict === "checking"} onClick={() => checkKey(p.id)} className="h-9 border-l border-line-strong px-3 text-[12.5px] font-medium text-ink transition-colors hover:bg-paper disabled:text-faint"><DiffText text={slot.verdict === "checking" ? "Checking" : slot.verdict === "ok" ? "Recheck" : "Check"} /></button>
               </div>
               {slot.verdict === "rejected" && <p className="mt-1 text-[11.5px] text-err">{p.name} refused this key. Copy it again from {p.host}.</p>}
               {slot.verdict === "quota" && <p className="mt-1 text-[11.5px] text-warn">The key works but is rate limited right now. It can still be used; retries back off.</p>}

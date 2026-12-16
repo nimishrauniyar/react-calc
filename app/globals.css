@@ -97,6 +97,8 @@ body {
     linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 50%),
     linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 70%, white), var(--color-accent) 58%, color-mix(in oklab, var(--color-accent) 88%, black));
 }
+.btn-primary:active,
+.btn-secondary:active { transform: translateY(1px); }
 .btn-primary:active {
   background: linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 84%, black), var(--color-accent));
 }
@@ -141,6 +143,31 @@ body {
 }
 .animate-pulse-bar { animation: pulse-bar 1.2s ease-in-out infinite; }
 
+/* Diff transitions: a changed character rises in, staggered left to right. */
+@keyframes diff-in {
+  from { opacity: 0; transform: translateY(0.5em); filter: blur(3px); }
+}
+.diff-in { animation: diff-in 260ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 22ms); }
+
+/* Rows that arrive while a run streams. */
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.row-in { animation: row-in 220ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+
+/* Indeterminate bar for short waits. */
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.sweep { animation: sweep 900ms cubic-bezier(.4, 0, .2, 1) infinite; }
+
+/* Marching dashes along a hovered diagram wire, showing direction. */
+@keyframes march {
+  to { stroke-dashoffset: -16; }
+}
+.march { animation: march 600ms linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

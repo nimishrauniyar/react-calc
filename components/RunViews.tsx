@@ -4,17 +4,18 @@ import { useState } from "react";
 import type { Guardrail, ReqRow } from "@/lib/store/local";
 import type { LogEvent, UsageEvent, User } from "@/lib/runtime/types";
 import { Badge, Card, Mark } from "./ui";
+import { DiffText } from "./motion";
 
 export function GuardrailList({ items, pending }: { items?: Guardrail[]; pending: string[] }) {
   return (
     <Card title="Guardrails" action={items && <Badge tone={items.every((g) => g.passed) ? "ok" : "err"}>{items.filter((g) => g.passed).length}/{items.length}</Badge>} pad={false}>
       <ul>
         {(items ?? pending.map((label, k) => ({ id: String(k), label, passed: false, detail: "runs with the sandbox" }))).map((g, k) => (
-          <li key={g.id} className={`flex gap-2.5 px-4 py-2 ${k ? "border-t border-line" : ""}`}>
-            <Mark tone={!items ? "neutral" : g.passed ? "ok" : "err"} className="mt-[3px] w-11">{!items ? "wait" : g.passed ? "pass" : "fail"}</Mark>
+          <li key={k} className={`flex gap-2.5 px-4 py-2 ${k ? "border-t border-line" : ""}`}>
+            <Mark tone={!items ? "neutral" : g.passed ? "ok" : "err"} delay={items ? k * 90 : 0} className="mt-[3px] w-11">{!items ? "wait" : g.passed ? "pass" : "fail"}</Mark>
             <div className="min-w-0">
               <div className="text-[13px]">{g.label}</div>
-              <div className="truncate text-[11px] text-muted">{g.detail}</div>
+              <div className="truncate text-[11px] text-muted"><DiffText text={g.detail} delay={items ? k * 90 : 0} className="max-w-full" /></div>
             </div>
           </li>
         ))}
@@ -81,7 +82,7 @@ export function RequestLog({ rows }: { rows: ReqRow[] }) {
       <div className="max-h-72 overflow-auto font-mono text-[11.5px]">
         {rows.length === 0 && <div className="px-4 py-6 text-center font-sans text-faint">No requests yet</div>}
         {rows.map((r, k) => (
-          <div key={k} className="flex gap-3 border-b border-line/60 px-4 py-1.5">
+          <div key={k} className="row-in flex gap-3 border-b border-line/60 px-4 py-1.5">
             <span className="text-faint">{r.method}</span>
             <span className={`w-8 ${r.status < 300 ? "text-ok" : r.status === 429 ? "text-warn" : "text-err"}`}>{r.status}</span>
             <span className="min-w-0 flex-1 truncate">{r.path}</span>
