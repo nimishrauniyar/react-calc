@@ -24,6 +24,7 @@ export function Sidebar() {
       <span className="font-display text-[15px] font-medium">Integration Builder</span>
       <NextLink href="/" className="ml-auto text-[13px] text-muted hover:text-ink">Integrations</NextLink>
       <NextLink href="/new" className="text-[13px] text-muted hover:text-ink">New</NextLink>
+      <NextLink href="/guardrails" className="text-[13px] text-muted hover:text-ink">Guardrails</NextLink>
     </header>
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col md:flex border-r border-line bg-paper px-3 py-4">
       <div className="mb-6 flex items-center gap-2.5 px-2">
@@ -40,6 +41,7 @@ export function Sidebar() {
       <nav className="space-y-0.5">
         {nav("/", "Integrations", "home", path === "/")}
         {nav("/new", "New integration", "create", path === "/new")}
+        {nav("/guardrails", "Guardrails", "guardrails", path === "/guardrails")}
       </nav>
       <div className="mt-7 mb-2 flex items-center gap-2 px-2.5">
         <span className="label">Saved</span>
@@ -56,10 +58,10 @@ export function Sidebar() {
           </NextLink>
         ))}
       </div>
-      <div className="mt-3 flex gap-2 rounded-[10px] border border-dashed border-line-strong p-2.5 text-[11.5px] leading-snug text-muted">
+      <NextLink href="/guardrails" className="mt-3 flex gap-2 rounded-[10px] border border-dashed border-line-strong p-2.5 text-[11.5px] leading-snug text-muted transition-colors hover:border-ink">
         <I role="readOnly" size={14} className="mt-px text-ok" />
         <span>Read-only. Generated integrations can only send GET requests to the documented host.</span>
-      </div>
+      </NextLink>
     </aside>
     </>
   );

@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import {
   ArrowRight, Braces, Clock, CloudUpload, FileDown, Globe, House, Link, Lock, Pencil, Play, Plus,
-  RefreshCw, Repeat, Search, ShieldCheck, SquareCheck, SquareStop, Eye, EyeOff,
+  RefreshCw, Repeat, Search, Shield, ShieldCheck, SquareCheck, SquareStop, Eye, EyeOff,
 } from "runeicons-react";
 
 type Glyph = ComponentType<{ size?: number }>;
@@ -11,6 +11,7 @@ export const ICONS = {
   home: House,
   create: Plus,
   readOnly: ShieldCheck,
+  guardrails: Shield,
   docsUrl: Globe,
   upload: CloudUpload,
   discover: Search,

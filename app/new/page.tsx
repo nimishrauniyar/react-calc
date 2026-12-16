@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import YAML from "yaml";
@@ -202,7 +203,7 @@ export default function NewIntegration() {
             ))}
           </ol>
         </Card>
-        <Card title="Safeguards, always on">
+        <Card title="Safeguards, always on" action={<NextLink href="/guardrails" className="text-[12px] text-accent hover:underline">All guardrails</NextLink>}>
           <ul className="space-y-1.5 text-[13px]">
             {["GET requests only", "Host locked to the documented API", "No private or internal addresses", "Tokens never reach the model or storage", "Every endpoint backed by a docs quote", "PII masked in logs, previews, fixtures", "Production needs a signed replay pass"].map((s) => (
               <li key={s} className="flex items-start gap-2.5"><Mark tone="ok" className="mt-[5px]" />{s}</li>
