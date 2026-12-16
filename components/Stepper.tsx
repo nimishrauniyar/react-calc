@@ -30,7 +30,7 @@ export function Stepper({ integration }: { integration: Integration }) {
         const href = i === 0 ? "/new" : `/${integration.id}/${s.id}`;
         const active = i === current;
         const body = (
-          <span className={`flex items-center gap-2 rounded-[8px] border px-2.5 py-1 transition-colors ${active ? "border-ink bg-ink text-white" : done(i) ? "border-line bg-panel text-ink" : "border-transparent text-faint"}`}>
+          <span className={`flex items-center gap-2 rounded-[8px] border px-2.5 py-1 transition-colors ${active ? "btn-primary" : done(i) ? "border-line bg-panel text-ink" : "border-transparent text-faint"}`}>
             <span className={`num font-mono text-[10.5px] ${active ? "text-white/60" : done(i) ? "text-ok" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
             {s.label}
           </span>

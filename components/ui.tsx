@@ -37,14 +37,14 @@ export function Checkbox({ on }: { on: boolean }) {
 
 export function Button({ variant = "secondary", size = "md", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "accent" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" }) {
   const v = {
-    primary: "bg-ink text-white hover:bg-ink/88 border-ink",
-    accent: "bg-accent text-white hover:bg-accent-ink border-accent",
-    secondary: "bg-panel text-ink hover:bg-paper border-line-strong",
+    primary: "btn-primary",
+    accent: "btn-primary",
+    secondary: "btn-secondary",
     ghost: "bg-transparent text-muted hover:text-ink hover:bg-sunk border-transparent",
     danger: "bg-panel text-err hover:bg-err-soft border-err/30",
   }[variant];
-  const s = size === "sm" ? "h-7 px-2.5 text-xs gap-1.5 rounded-[7px]" : "h-9 px-3.5 text-[13.5px] gap-2 rounded-[10px]";
-  return <button {...p} className={`inline-flex items-center justify-center border font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ${v} ${s} ${className}`} />;
+  const s = size === "sm" ? "h-7 px-3 text-xs gap-1.5" : "h-9 px-4 text-[13.5px] gap-2";
+  return <button {...p} className={`inline-flex items-center justify-center rounded-full border font-medium tracking-[-0.005em] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ${v} ${s} ${className}`} />;
 }
 
 export function Card({ title, action, children, className = "", pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {

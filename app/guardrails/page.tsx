@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Card, Mark, PageTitle, type Tone } from "@/components/ui";
+import { LayerDiagram } from "@/components/LayerDiagram";
 
 export const metadata: Metadata = { title: "Guardrails · Integration Builder" };
 
@@ -127,15 +128,7 @@ export default function Guardrails() {
         Every limit this app places on the model, on the code it produces, on your data and on production. Each one names the file that enforces it.
       </PageTitle>
 
-      <pre aria-label="How the layers stack" className="brackets mt-6 overflow-x-auto border border-line bg-panel p-4 font-mono text-[12px] leading-[1.6] text-muted">{`  docs ──> [ generation ] ──> manifest ──> [ every request ] ──> API
-              validated             GET only, https, host lock
-                |                          |
-         [ server fetching ]        [ personal data ]
-         no private targets         masked in logs, previews, fixtures
-                                           |
-   [ keys and tokens ] ── memory only      v
-   [ caps ] ── bounded runs        [ production gate ]
-                                   signed replay, hashes must match`}</pre>
+      <LayerDiagram />
 
       <nav aria-label="Sections" className="mt-5 flex flex-wrap gap-1.5">
         {LAYERS.map((l) => (

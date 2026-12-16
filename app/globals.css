@@ -13,10 +13,10 @@
   --color-faint: #6c6c75;
   --color-line: #e8e8e4;
   --color-line-strong: #d6d6d1;
-  --color-accent: #2d3bff;
-  --color-accent-ink: #1f2be0;
-  --color-accent-soft: #eef0ff;
-  --color-accent-line: #c9cdff;
+  --color-accent: #1f6ff2;
+  --color-accent-ink: #1556cc;
+  --color-accent-soft: #ebf3ff;
+  --color-accent-line: #c3d9fc;
   --color-ok: #0a7a46;
   --color-ok-soft: #e8f6ee;
   --color-warn: #9a4d00;
@@ -83,6 +83,36 @@ body {
   height: 1px;
 }
 
+/* Buttons: depth from a gradient and edge highlights, no drop effects. */
+.btn-primary {
+  color: #fff;
+  border-color: var(--color-accent-ink);
+  border-top-color: color-mix(in oklab, var(--color-accent) 70%, white);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 50%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 78%, white), var(--color-accent) 58%, color-mix(in oklab, var(--color-accent) 84%, black));
+}
+.btn-primary:hover {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 50%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 70%, white), var(--color-accent) 58%, color-mix(in oklab, var(--color-accent) 88%, black));
+}
+.btn-primary:active {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 84%, black), var(--color-accent));
+}
+.btn-secondary {
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+  border-bottom-color: #c6c6c0;
+  background: linear-gradient(180deg, #ffffff, #ededea);
+}
+.btn-secondary:hover {
+  background: linear-gradient(180deg, #ffffff, #e6e6e2);
+}
+.btn-secondary:active {
+  background: linear-gradient(180deg, #e8e8e4, #f4f4f2);
+}
+
 /* Hatched fill for empty or pending regions. */
 .hatch {
   background-image: repeating-linear-gradient(-45deg, var(--color-line) 0 1px, transparent 1px 6px);
@@ -98,7 +128,7 @@ body {
 
 .sh__token--keyword { color: #a3307a; }
 .sh__token--string { color: #0a7a46; }
-.sh__token--class, .sh__token--entity { color: #2d3bff; }
+.sh__token--class, .sh__token--entity { color: #1f6ff2; }
 .sh__token--comment { color: #86868e; font-style: italic; }
 .sh__token--property { color: #3f4a5a; }
 .sh__token--sign { color: #55555c; }
